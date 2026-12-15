@@ -67,7 +67,7 @@ model Product {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  category    Category           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  category    Category            @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   orderItems  OrderItem[]
   ingredients ProductIngredient[]
 
@@ -77,16 +77,16 @@ model Product {
 }
 
 model Order {
-  id         Int         @id @default(autoincrement())
-  customerId Int?
-  employeeId Int
-  status     OrderStatus @default(PENDING)
-  totalAmount Decimal    @default(0) @db.Decimal(10, 2)
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
+  id          Int         @id @default(autoincrement())
+  customerId  Int?
+  employeeId  Int
+  status      OrderStatus @default(PENDING)
+  totalAmount Decimal     @default(0) @db.Decimal(10, 2)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
 
-  customer Customer?  @relation(fields: [customerId], references: [id], onDelete: SetNull)
-  employee Employee   @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  customer Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  employee Employee    @relation(fields: [employeeId], references: [id], onDelete: Restrict)
   items    OrderItem[]
 
   @@index([customerId])
@@ -111,12 +111,12 @@ model OrderItem {
 }
 
 model Ingredient {
-  id             Int      @id @default(autoincrement())
-  name           String   @unique @db.VarChar(120)
-  unit           String   @db.VarChar(20)
-  stockQuantity  Decimal  @default(0) @db.Decimal(10, 3)
-  minimumStock   Decimal  @default(0) @db.Decimal(10, 3)
-  updatedAt      DateTime @updatedAt
+  id            Int      @id @default(autoincrement())
+  name          String   @unique @db.VarChar(120)
+  unit          String   @db.VarChar(20)
+  stockQuantity Decimal  @default(0) @db.Decimal(10, 3)
+  minimumStock  Decimal  @default(0) @db.Decimal(10, 3)
+  updatedAt     DateTime @updatedAt
 
   products      ProductIngredient[]
   deliveryItems DeliveryItem[]
@@ -151,15 +151,15 @@ model Supplier {
 }
 
 model Delivery {
-  id         Int            @id @default(autoincrement())
-  supplierId Int
-  employeeId Int
-  status     DeliveryStatus @default(PENDING)
+  id          Int            @id @default(autoincrement())
+  supplierId  Int
+  employeeId  Int
+  status      DeliveryStatus @default(PENDING)
   deliveredAt DateTime?
-  createdAt  DateTime       @default(now())
+  createdAt   DateTime       @default(now())
 
-  supplier Supplier      @relation(fields: [supplierId], references: [id], onDelete: Restrict)
-  employee Employee      @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  supplier Supplier       @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  employee Employee       @relation(fields: [employeeId], references: [id], onDelete: Restrict)
   items    DeliveryItem[]
 
   @@index([supplierId])
