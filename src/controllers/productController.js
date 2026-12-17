@@ -81,6 +81,10 @@ async function createProduct(req, res, next) {
 
     res.status(201).json(product);
   } catch (error) {
+    if (error.code === "P2003") {
+      return res.status(400).json({ error: "Invalid category ID" });
+    }
+
     next(error);
   }
 }
@@ -100,6 +104,7 @@ async function updateProduct(req, res, next) {
       if (typeof name !== "string" || !name.trim()) {
         return res.status(400).json({ error: "Product name cannot be empty" });
       }
+
       data.name = name.trim();
     }
 
@@ -153,10 +158,13 @@ async function updateProduct(req, res, next) {
       return res.status(404).json({ error: "Product not found" });
     }
 
+    if (error.code === "P2003") {
+      return res.status(400).json({ error: "Invalid category ID" });
+    }
+
     next(error);
   }
 }
-
 
 async function deleteProduct(req, res, next) {
   try {

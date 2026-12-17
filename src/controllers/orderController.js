@@ -60,8 +60,18 @@ async function createOrder(req, res, next) {
     }
 
     if (
-      employeeId !== undefined &&
-      (!Number.isInteger(Number(employeeId)) || Number(employeeId) <= 0)
+      employeeId === undefined ||
+      employeeId === null ||
+      employeeId === ""
+    ) {
+      return res.status(400).json({
+        error: "Employee ID is required"
+      });
+    }
+
+    if (
+      !Number.isInteger(Number(employeeId)) ||
+      Number(employeeId) <= 0
     ) {
       return res.status(400).json({ error: "Invalid employee ID" });
     }
@@ -173,9 +183,7 @@ async function createOrder(req, res, next) {
             ...(customerId !== undefined
               ? { customerId: Number(customerId) }
               : {}),
-            ...(employeeId !== undefined
-              ? { employeeId: Number(employeeId) }
-              : {}),
+            employeeId: Number(employeeId),
             totalAmount
           }
         });
