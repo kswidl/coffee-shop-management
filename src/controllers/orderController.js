@@ -234,7 +234,7 @@ async function createOrder(req, res, next) {
 async function updateOrderStatus(req, res, next) {
   try {
     const id = Number(req.params.id);
-    const { status } = req.body;
+    const { status, expectedUpdatedAt } = req.body;
 
     if (!Number.isInteger(id) || id <= 0) {
       return res.status(400).json({ error: "Invalid order ID" });
@@ -247,17 +247,43 @@ async function updateOrderStatus(req, res, next) {
       });
     }
 
-    const order = await prisma.order.update({
-      where: { id },
+    if (
+      typeof expectedUpdatedAt !== "string" ||
+      Number.isNaN(Date.parse(expectedUpdatedAt))
+    ) {
+      return res.status(400).json({
+        error: "Valid expectedUpdatedAt is required"
+      });
+    }
+
+    const result = await prisma.order.updateMany({
+      where: {
+        id,
+        updatedAt: new Date(expectedUpdatedAt)
+      },
       data: { status }
     });
 
-    res.json(order);
-  } catch (error) {
-    if (error.code === "P2025") {
-      return res.status(404).json({ error: "Order not found" });
+    if (result.count === 0) {
+      const existingOrder = await prisma.order.findUnique({
+        where: { id }
+      });
+
+      if (!existingOrder) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+
+      return res.status(409).json({
+        error: "Order has been modified. Please refresh and try again."
+      });
     }
 
+    const updatedOrder = await prisma.order.findUnique({
+      where: { id }
+    });
+
+    res.json(updatedOrder);
+  } catch (error) {
     next(error);
   }
 }

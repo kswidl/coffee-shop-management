@@ -105,18 +105,39 @@ describe("Orders API", () => {
   });
 
   test("PATCH /api/orders/:id/status should update order status", async () => {
+    const order = await prisma.order.findUnique({
+      where: { id: createdOrderId }
+    });
+
     const response = await request(app)
       .patch(`/api/orders/${createdOrderId}/status`)
-      .send({ status: "IN_PROGRESS" });
+      .send({
+        status: "IN_PROGRESS",
+        expectedUpdatedAt: order.updatedAt.toISOString()
+      });
 
     expect(response.status).toBe(200);
     expect(response.body.status).toBe("IN_PROGRESS");
   });
 
+  test("PATCH /api/orders/:id/status should reject outdated data", async () => {
+    const response = await request(app)
+      .patch(`/api/orders/${createdOrderId}/status`)
+      .send({
+        status: "COMPLETED",
+        expectedUpdatedAt: "2020-01-01T00:00:00.000Z"
+      });
+
+    expect(response.status).toBe(409);
+  });
+
   test("PATCH /api/orders/:id/status should reject an invalid status", async () => {
     const response = await request(app)
       .patch(`/api/orders/${createdOrderId}/status`)
-      .send({ status: "UNKNOWN" });
+      .send({
+        status: "UNKNOWN",
+        expectedUpdatedAt: new Date().toISOString()
+      });
 
     expect(response.status).toBe(400);
   });
